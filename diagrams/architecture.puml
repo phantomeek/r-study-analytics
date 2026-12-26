@@ -1,0 +1,69 @@
+@startuml
+' Диаграмма компонентов проекта r-study-analytics.
+
+skinparam backgroundColor #F7FAFC
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 14
+skinparam roundcorner 14
+skinparam ArrowColor #486581
+skinparam ArrowFontColor #334E68
+skinparam ArrowFontSize 12
+skinparam ActorBorderColor #102A43
+skinparam ActorBackgroundColor #D9E9F1
+skinparam RectangleBackgroundColor #FFFFFF
+skinparam RectangleBorderColor #9FB3C8
+skinparam ComponentBackgroundColor #E7F7F2
+skinparam ComponentBorderColor #0F766E
+skinparam DatabaseBackgroundColor #EAF2FF
+skinparam DatabaseBorderColor #2563EB
+skinparam FileBackgroundColor #FFF5DF
+skinparam FileBorderColor #D97706
+skinparam PackageBackgroundColor #F0F4F8
+skinparam PackageBorderColor #BCCCDC
+skinparam PackageFontColor #102A43
+skinparam PackageFontStyle bold
+
+title <b>r-study-analytics</b>\nАрхитектура учебного мини-проекта
+
+actor "Читатель отчёта" as Reader
+
+rectangle "Вычислительный контур\nлокально или на GitHub Actions" as Runtime {
+  database "data/students.csv" as Data
+  component "R/analysis.R\nметрики · регрессия\nи SVG-графики" as Analysis
+  file "output/\nCSV · TXT" as Output
+  component "R/build_report.R\nHTML-отчёт" as Report
+  component "PlantUML\n*.puml → SVG" as Uml
+}
+
+rectangle "GitHub" as GitHub {
+  rectangle "Репозиторий\nкод · данные · тесты" as Repo
+  rectangle "GitHub Actions\nCI и публикация" as Actions
+  file "docs/\nHTML + SVG" as Site
+  rectangle "GitHub Pages\nhttps://phantomeek.github.io/\nr-study-analytics/" as Pages
+}
+
+Reader --> Pages : открывает
+Repo --> Actions : push / pull request
+Actions --> Data : передаёт исходник
+Data --> Analysis
+Analysis --> Output : метрики и таблицы
+Output --> Report
+Actions --> Uml
+Uml --> Report : диаграммы SVG
+Report --> Site : собирает
+Actions --> Site : сохраняет артефакт
+Site --> Pages : deploy
+
+note bottom of Analysis
+  Только базовые пакеты R:
+  utils, stats, grDevices.
+end note
+
+note bottom of Uml
+  Исходники диаграмм
+  хранятся рядом с кодом.
+end note
+
+@enduml
+

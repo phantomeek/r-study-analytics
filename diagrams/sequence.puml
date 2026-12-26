@@ -1,0 +1,60 @@
+@startuml
+' Сценарий автоматической сборки и публикации.
+
+skinparam backgroundColor #F7FAFC
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 14
+skinparam roundcorner 14
+skinparam ArrowColor #486581
+skinparam ArrowFontColor #334E68
+skinparam ArrowFontSize 12
+skinparam ParticipantBackgroundColor #FFFFFF
+skinparam ParticipantBorderColor #9FB3C8
+skinparam ActorBackgroundColor #D9E9F1
+skinparam ActorBorderColor #102A43
+skinparam SequenceLifeLineBackgroundColor #EAF2FF
+skinparam SequenceLifeLineBorderColor #BCCCDC
+
+title <b>r-study-analytics</b>\nСценарий CI/CD после push или pull request
+
+autonumber
+actor "Автор" as Author
+participant "GitHub\nрепозиторий" as GH
+participant "Actions\nworkflow" as CI
+participant "PlantUML" as PUML
+participant "R\nanalysis + report" as R
+participant "GitHub Pages" as Pages
+
+Author -> GH : git push / pull request
+GH -> CI : запуск workflow
+activate CI
+
+CI -> PUML : plantuml -tsvg diagrams/*.puml
+PUML --> CI : docs/diagrams/*.svg
+
+CI -> R : Rscript R/analysis.R
+R --> CI : output/*.csv, output/*.txt, docs/assets/*.svg
+
+CI -> R : Rscript R/build_report.R
+R --> CI : docs/index.html
+
+CI -> R : Rscript tests/run_tests.R
+R --> CI : проверки пройдены
+
+alt push в ветку main
+  CI -> Pages : artifact docs/
+  Pages --> Author : опубликованная страница
+else pull request
+  CI --> Author : статус проверки
+end
+
+deactivate CI
+
+note over CI, R
+  При ошибке любого шага workflow
+  останавливается и не публикует сайт.
+end note
+
+@enduml
+

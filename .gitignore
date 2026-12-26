@@ -1,0 +1,9 @@
+.Rhistory
+.RData
+.Ruserdata
+.Rproj.user/
+output/
+*.log
+.DS_Store
+Thumbs.db
+
