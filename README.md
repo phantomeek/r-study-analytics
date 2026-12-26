@@ -107,9 +107,7 @@ java -jar ../инструменты/plantuml/plantuml.jar -charset UTF-8 -tsvg \
 
 1. `CI` запускается на push в `main`, pull request и вручную. Он собирает проект, запускает проверки и сохраняет сайт как артефакт.
 2. `Deploy GitHub Pages` запускается на push в `main` и вручную. Он пересобирает `docs/`, проверяет результат и публикует его.
-3. В настройках репозитория должен быть выбран источник Pages **GitHub Actions**.
-
-Workflow `pages.yml` вызывает `actions/configure-pages@v5` с `enablement: true`, поэтому сайт создаётся автоматически при наличии прав у `GITHUB_TOKEN`.
+3. Перед первым запуском в настройках репозитория выберите **Settings → Pages → Build and deployment → Source: GitHub Actions**. Для этого репозитория источник уже включён, поэтому следующие push в `main` обновляют сайт автоматически.
 
 ## Данные и ограничения
 
